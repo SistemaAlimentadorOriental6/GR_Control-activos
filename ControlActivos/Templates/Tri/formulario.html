@@ -37,8 +37,8 @@
         <!-- Formulario para consecutivo -->
         <div class="row justify-content-center" id="formulario_consecutivo" style="display: none;">
             <div class="col-lg-3 col-md-4 col-sm-4 mb-3">
-                <label for="consecutivo" class="form-label"><b>Consecutivo:</b></label>
-                <input type="text" id="consecutivo" name="consecutivo" class="form-control" 
+                <label for="consecutivo" class="form-label"><b>Consecutivo:</b><span style="color: red;"> (Recuerda que son los últimos número del documento)</span> </label>
+                <input type="number" id="consecutivo" name="consecutivo" class="form-control" 
                     autocomplete="off" value="{{ consecutivo }}" 
                     style="border: 2px solid black;" placeholder="Ingrese el consecutivo...">
             </div>
@@ -48,8 +48,8 @@
 
         <div class="row justify-content-center" id="formulario_llantas" style="display: none;">
             <div class="col-lg-3 col-md-4 col-sm-4 mb-3">
-                <label for="consecutivo_llantas" class="form-label"><b>Consecutivo Llantas:</b></label>
-                <input type="text" id="consecutivo_llantas" name="consecutivo_llantas" class="form-control" 
+                <label for="consecutivo_llantas" class="form-label"><b>Consecutivo Llantas:</b> <span style="color: red;"> (Recuerda que son los últimos número del documento)</span></label>
+                <input type="number" id="consecutivo_llantas" name="consecutivo_llantas" class="form-control" 
                     autocomplete="off" value="{{ consecutivo_llantas }}" 
                     style="border: 2px solid black;" placeholder="Ingrese el consecutivo...">
             </div>
@@ -83,6 +83,8 @@
                     <option value="Bienes Muebles" class="text-start">Bienes Muebles</option>
                     <option value="Regalos" class="text-start">Regalos</option>
                     <option value="Equipos de Cómputo o Comunicación" class="text-start">Equipos de Cómputo o Comunicación</option>
+                    <option value="Cambios y/o devoluciones" class="text-start">Cambios y/o devoluciones</option>
+
                 </select>
             </div>
         

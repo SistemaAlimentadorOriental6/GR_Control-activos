@@ -24,6 +24,11 @@ class ValidacionTri(models.Model):
     evidencia_tri = models.ImageField(upload_to='validacionTri/')
     vigilante = models.ForeignKey(User, on_delete=models.CASCADE)
     
+    
+    estado = models.CharField(max_length=50)    
+    usuario_aprobacion = models.CharField(max_length=50)
+    
+    
     class Meta:
         db_table = "validacion_tri"
         
@@ -53,6 +58,11 @@ class ValidacionLlantas(models.Model):
     validacion_firma_almacen = models.CharField(max_length=50)
     validacion_firma_proveedor = models.CharField(max_length=50)
     vigilante = models.ForeignKey(User, on_delete=models.CASCADE)
+    
+    
+    estado = models.CharField(max_length=50)    
+    usuario_aprobacion = models.CharField(max_length=50)
+    
     
     class Meta:
         db_table = "validacion_llantas"

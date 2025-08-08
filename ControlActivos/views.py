@@ -136,7 +136,10 @@ def validarTri(request):
                                 inv.f470_id_unidad_medida,
                                 ubic.f155_descripcion,
                                 v.v121_descripcion,
-                                v.v121_id_ext1_detalle
+                                v.v121_id_ext1_detalle,
+                                cont.f350_ind_estado,
+                                cont.f350_usuario_aprobacion                        
+
                             FROM t470_cm_movto_invent AS inv
                             INNER JOIN t350_co_docto_contable AS cont ON inv.f470_rowid_docto = cont.f350_rowid
                             LEFT JOIN t150_mc_bodegas AS bod ON inv.f470_rowid_bodega = bod.f150_rowid
@@ -153,6 +156,7 @@ def validarTri(request):
                             AND inv.f470_ind_naturaleza = 1
                             AND bod.f150_descripcion IN (
                                 'BODEGA CARRO TALLER INTERNO',
+                                'BODEGA CARRO TALLER EXTERNA',
                                 'BODEGA GARANTIAS',
                                 'BODEGA PNC MANTENIMIENTO',
                                 'BODEGA PRODUCTO NO CONFORME',
@@ -165,10 +169,10 @@ def validarTri(request):
                         row = cursor.fetchone()
 
                     if row:
-                        bodega, cantidad, unidad_medida, ubicacion, descripcion, extension = row
+                        bodega, cantidad, unidad_medida, ubicacion, descripcion, extension, estado, usuario_aprobacion = row
 
                         logger.debug(f"Datos obtenidos de la DB para {referencia}")
-                        logger.debug(f"  Bodega: {bodega}, Cantidad: {cantidad}, Unidad: {unidad_medida}, Ubicación: {ubicacion}, Desc: {descripcion}, Ext: {extension}")
+                        logger.debug(f"  Bodega: {bodega}, Cantidad: {cantidad}, Unidad: {unidad_medida}, Ubicación: {ubicacion}, Desc: {descripcion}, Ext: {extension}, Estado:{estado}, Usuaro aprobación:{usuario_aprobacion}")
                         
                         ahora = localtime()
                         
@@ -192,8 +196,13 @@ def validarTri(request):
                             validacion_firma_almacen=datos_val.get("Firma Almacén"),
                             validacion_firma_proveedor=datos_val.get("Firma Proveedor"),
                             evidencia_tri=foto_tri,
-
-                            vigilante=request.user
+                            vigilante=request.user,
+                            
+                            
+                            
+                            estado = estado,
+                            usuario_aprobacion = usuario_aprobacion
+                            
                         )
                         
                         validaciones.append(validacion_obj)
@@ -282,7 +291,9 @@ def validarTri(request):
                                 v.v121_id_ext1_detalle,
                                 srl.f417_campo_1,
                                 srl.f417_id,
-                                v.v121_referencia
+                                v.v121_referencia,
+                                cont.f350_ind_estado,
+                                cont.f350_usuario_aprobacion
                             FROM t470_cm_movto_invent AS inv
                             INNER JOIN t350_co_docto_contable AS cont ON inv.f470_rowid_docto = cont.f350_rowid
                             LEFT JOIN t150_mc_bodegas AS bod ON inv.f470_rowid_bodega = bod.f150_rowid
@@ -313,7 +324,7 @@ def validarTri(request):
                         row = cursor.fetchone()
 
                     if row:
-                        bodega, ubicacion, descripcion, extension, vin, serial, referencia = row
+                        bodega, ubicacion, descripcion, extension, vin, serial, referencia, estado, usuario_aprobacion = row
                         ahora = localtime()
                         validacion_obj_llantas = ValidacionLlantas(
                             fecha=ahora.date(),
@@ -337,7 +348,13 @@ def validarTri(request):
                             validacion_sello=datos_val.get("Sello"),
                             validacion_firma_almacen=datos_val.get("Firma Almacén"),
                             validacion_firma_proveedor=datos_val.get("Firma Proveedor"),
-                            vigilante=request.user
+                            vigilante=request.user,
+                            
+                            
+                            
+                            estado = estado,
+                            usuario_aprobacion = usuario_aprobacion
+                            
                         )
                         validacionesLlantas.append(validacion_obj_llantas)
 
@@ -392,7 +409,7 @@ def validarTri(request):
                 return redirect('validarTri')
 
             except ValueError as e:
-                return HttpResponseServerError(f"<h1>Error: total_items no es un número válido.</h1><p>{e}</p>")
+                return HttpResponseServerError(f"<h1>Error: total_items no es un número válido para llantas.</h1><p>{e}</p>")
             except Exception as e:
                 messages.error(request, f"Error al guardar validaciones llantas: {e}")
                 return redirect('validarTri')
@@ -427,26 +444,8 @@ def validarTri(request):
                 for r in ultimos_registros:
                     print(f"{r.referencia} => {r.validacion_descripcion}, {r.validacion_proveedor}, etc.")
 
-                todas_correctas = True
-                for val in ultimos_registros:
-                    campos_validacion = [
-                        val.validacion_descripcion,
-                        val.validacion_proveedor,
-                        val.validacion_marcacion,
-                        val.validacion_fecha_tri,
-                        val.validacion_sello,
-                        val.validacion_firma_almacen,
-                        val.validacion_firma_proveedor
-                    ]
-
-                    for campo in campos_validacion:
-                        if str(campo).strip().lower() not in ['correcto', 'correcta']:
-                            todas_correctas = False
-                            break
-
-                if todas_correctas:
-                    messages.warning(request, f"El número de consecutivo '{consecutivo}' ya fue registrado completamente.")
-                    return render(request, 'Tri/formulario.html', {'resultado': [], 'consecutivo': consecutivo})
+                messages.warning(request, f"El número de consecutivo '{consecutivo}' ya fue registrado completamente.")
+                return render(request, 'Tri/formulario.html', {'resultado': [], 'consecutivo': consecutivo})
 
             # Si no existe en ValidacionTri o no está completamente registrado, entonces consultamos el sistema externo
             try:
@@ -481,6 +480,7 @@ def validarTri(request):
                         AND inv.f470_ind_naturaleza = 1
                         AND bod.f150_descripcion IN (
                             'BODEGA CARRO TALLER INTERNO',
+                            'BODEGA CARRO TALLER EXTERNA',
                             'BODEGA GARANTIAS',
                             'BODEGA PNC MANTENIMIENTO',
                             'BODEGA PRODUCTO NO CONFORME',

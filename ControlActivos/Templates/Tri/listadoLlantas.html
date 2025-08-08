@@ -44,7 +44,7 @@
                 {% for llanta in llantas %}
                 <tr>
                     <td>{{ llanta.id }}</td>
-                    <td>{{ llanta.fecha }}</td>
+                    <td>{{ llanta.fecha|date:"d/m/Y" }}</td>
                     <td>{{ llanta.hora }}</td>
                     <td>{{ llanta.consecutivo }}</td>                
                     <td class="text-nowrap">{{ llanta.referencia }}</td> 
