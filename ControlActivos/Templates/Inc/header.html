@@ -7,8 +7,6 @@
                 class="d-inline-block align-text-top">
         </a>
 
-        
-
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText"
             aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -22,14 +20,15 @@
                       <b>Listado</b>
                     </a>
                     <ul class="dropdown-menu">
-
                         <li><a class="dropdown-item" href="{% url 'listadoTri' %}">Consecutivo</a></li>
                         <li><a class="dropdown-item" href="{% url 'listadoLlantas' %}">Llantas</a></li>
                         <li><a class="dropdown-item" href="{% url 'listadoManuales' %}">Manuales</a></li>
-                      
                     </ul>
-                  </div>
-                <a href="{% url 'logout' %}" class="link-header"><b>Cerrar sesión</b></a>
+                </div>
+                <a href="{{ REPORTEADOR_PORTAL_URL|default:'http://127.0.0.1:8000/usuarios/aplicaciones/' }}" class="link-header text-success">
+                    <b>← Volver a Aplicaciones</b>
+                </a>
+                <a href="{% url 'logout' %}" class="link-header text-danger"><b>Cerrar sesión</b></a>
                  
             </ul>
         </div>

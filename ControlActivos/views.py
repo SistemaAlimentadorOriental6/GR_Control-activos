@@ -1,6 +1,4 @@
 from django.db import connection, transaction
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib import messages
 from django.http import HttpResponseServerError
 from django.contrib.auth.decorators import login_required
@@ -11,8 +9,13 @@ from django.db.models import Max
 from django.http import JsonResponse
 from django.utils.timezone import localtime
 from django.core.paginator import Paginator
-
-
+from urllib.parse import urlencode
+import requests
+from django.conf import settings
+from django.contrib.auth import authenticate, login as auth_login, logout
+from django.contrib.auth.models import User
+from django.http import HttpResponseBadRequest
+from django.shortcuts import redirect, render
 
 
 logger = logging.getLogger(__name__)
@@ -741,6 +744,59 @@ def listadoValidacionesManuales(request):
 
 
 
+def oidc_callback(request):
+    code = request.GET.get("code")
+    if not code:
+        return HttpResponseBadRequest("Falta el parámetro 'code' de autorización.")
+
+    # 1. Intercambiar el authorization code por los tokens en reporteador
+    token_response = requests.post(
+        settings.OIDC_TOKEN_URL,
+        data={
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": settings.OIDC_REDIRECT_URI,
+            "client_id": settings.OIDC_CLIENT_ID,
+            "client_secret": settings.OIDC_CLIENT_SECRET,
+        },
+        timeout=10,
+    )
+
+    if token_response.status_code != 200:
+        return HttpResponseBadRequest(f"Error al obtener token OIDC: {token_response.text}")
+
+    tokens = token_response.json()
+    access_token = tokens.get("access_token")
+
+    # 2. Consultar los datos del usuario autenticado en /o/userinfo/
+    userinfo_response = requests.get(
+        settings.OIDC_USERINFO_URL,
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=10,
+    )
+
+    if userinfo_response.status_code != 200:
+        return HttpResponseBadRequest(f"Error al obtener userinfo: {userinfo_response.text}")
+
+    userinfo = userinfo_response.json()
+    username = userinfo.get("preferred_username") or userinfo.get("sub")
+    email = userinfo.get("email")
+
+    # 3. Buscar el usuario en la base de datos compartida
+    user = None
+    if username:
+        user = User.objects.filter(username=username).first()
+    if not user and email:
+        user = User.objects.filter(email=email).first()
+
+    if not user:
+        messages.error(request, "Tu usuario no está habilitado en Control de Activos.")
+        return redirect("login")
+
+    auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect("validarTri")
+
+
 def login_view(request):
     if request.method == 'POST':
         username = request.POST['username']
@@ -758,7 +814,11 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    params = urlencode({
+        "client_id": settings.OIDC_CLIENT_ID,
+        "post_logout_redirect_uri": settings.OIDC_POST_LOGOUT_REDIRECT_URI,
+    })
+    return redirect(f"{settings.OIDC_LOGOUT_URL}?{params}")
 
 
 

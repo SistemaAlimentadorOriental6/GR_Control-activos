@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -160,3 +160,19 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+SESSION_COOKIE_NAME = "control_activos_sessionid"
+
+# Configuración OIDC (Proveedor: Reporteador SAO6)
+OIDC_CLIENT_ID = os.getenv("OIDC_CLIENT_ID", "idadministrador")
+OIDC_CLIENT_SECRET = os.getenv("OIDC_CLIENT_SECRET", "clienteadministrador")
+OIDC_PROVIDER_BASE_URL = os.getenv("OIDC_PROVIDER_BASE_URL", "http://127.0.0.1:8000/o")
+OIDC_AUTHORIZE_URL = f"{OIDC_PROVIDER_BASE_URL}/authorize/"
+OIDC_TOKEN_URL = f"{OIDC_PROVIDER_BASE_URL}/token/"
+OIDC_USERINFO_URL = f"{OIDC_PROVIDER_BASE_URL}/userinfo/"
+OIDC_LOGOUT_URL = f"{OIDC_PROVIDER_BASE_URL}/logout/"
+
+OIDC_REDIRECT_URI = os.getenv("OIDC_REDIRECT_URI", "http://127.0.0.1:8002/oidc/callback/")
+OIDC_POST_LOGOUT_REDIRECT_URI = os.getenv("OIDC_POST_LOGOUT_REDIRECT_URI", "http://127.0.0.1:8000/usuarios/login/") #"https://reporteador.sao6.com.co/usuarios/login/" REEMPLAZAR POR LA URL DE LOGIN DEL PORTAL DE REPORTES
+REPORTEADOR_PORTAL_URL = os.getenv("REPORTEADOR_PORTAL_URL", "http://127.0.0.1:8000/aplicaciones/")

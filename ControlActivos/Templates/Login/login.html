@@ -5,7 +5,7 @@
     <div class="form-container inicio-sesion">
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
-            <h3 class="text-center mt-3 mb-4">Inicio de Sesión</h3>
+            <h3 class="text-center mt-2 mb-4">Inicio de Sesión</h3>
 
             {% if messages %}
                 {% for message in messages %}
@@ -15,20 +15,24 @@
                 {% endfor %}
             {% endif %}
 
-            <div class="row">
-                <div class="col-12">
+            <div class="row g-3"> <div class="col-12">
                     <label for="username" class="form-label">Cédula</label>
-                    <input type="text" id="username" name="username" class="form-control mb-3" required placeholder="Ingrese la cédula..." value="{{ request.POST.username }}" style="border: 2px solid black;">
+                    <input type="text" id="username" name="username" 
+                           class="form-control borde-input" required 
+                           placeholder="Ingrese la cédula..." 
+                           value="{{ request.POST.username }}">
                 </div>
 
                 <div class="col-12">
                     <label for="password" class="form-label">Contraseña</label>
-                    <input type="password" id="password" name="password" class="form-control mb-3" required placeholder="Ingrese la contraseña..." style="border: 2px solid black;"> 
+                    <input type="password" id="password" name="password" 
+                           class="form-control borde-input" required 
+                           placeholder="Ingrese la contraseña..."> 
                 </div>
             </div>
 
-            <div class="d-flex justify-content-center">
-                <button type="submit" class="btn btn-outline-success text-center mt-5 boton">Iniciar Sesión</button>
+            <div class="mt-5">
+                <button type="submit" class="btn boton">Iniciar Sesión</button>
             </div>
         </form>
     </div>
