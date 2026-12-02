@@ -34,6 +34,10 @@ DEBUG = True
 ALLOWED_HOSTS = ['*']
 
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://control-activos.sao6.com.co",
+]
+
 # Application definition
 
 INSTALLED_APPS = [
